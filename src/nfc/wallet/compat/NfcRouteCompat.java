@@ -2,7 +2,6 @@ package nfc.wallet.compat;
 
 import android.content.ComponentName;
 import android.content.Context;
-import android.os.Build;
 import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -13,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Interface-checked adaptation for the Ace 3's known eSE routing layout. */
+/** Interface-checked adaptation for the supported devices' known eSE routing layout. */
 final class NfcRouteCompat {
     private static final String SERVICE = "com.nearme.wallet.nfc.CardService";
     private static final AtomicBoolean loggedBinding = new AtomicBoolean();
@@ -25,10 +24,6 @@ final class NfcRouteCompat {
         api = module;
         List<XposedInterface.HookHandle> registered = new ArrayList<>();
         try {
-            if (!NfcPolicy.supportedNfcDevice(Build.MODEL, Build.VERSION.SDK_INT)) {
-                log("NFC device profile unsupported; no route hooks installed");
-                return;
-            }
             Class<?>[] profile = NfcProfile.check(loader);
             Class<?> routing = profile[0];
             Class<?> manager = profile[1];

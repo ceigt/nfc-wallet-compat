@@ -59,16 +59,16 @@ public final class PolicyTest {
         oversized.add("FFFFFFFFFF");
         assert NfcPolicy.mergedTransitAids(oversized) == null;
         Throwable denied = new SecurityException("No APDU access allowed");
-        assert SePolicy.allowOriginalWallet("com.finshell.wallet", "eSE1", 10634, 10634,
-                SePolicy.FINSHELL_CERT, true, denied);
-        assert !SePolicy.allowOriginalWallet("com.finshell.wallet", "eSE1", 12345, 10634,
-                SePolicy.FINSHELL_CERT, true, denied);
-        assert !SePolicy.allowOriginalWallet("com.finshell.wallet", "eSE1", 10634, 10634,
-                "wrong-signer", true, denied);
-        assert !SePolicy.allowOriginalWallet("com.finshell.wallet", "SIM1", 10634, 10634,
-                SePolicy.FINSHELL_CERT, true, denied);
-        assert !SePolicy.allowOriginalWallet("com.finshell.wallet", "eSE1", 10634, 10634,
-                SePolicy.FINSHELL_CERT, true, new RuntimeException("No APDU access allowed"));
+        assert WalletIdentity.matchesCaller(10634, 10634, WalletIdentity.FINSHELL_CERT);
+        assert !WalletIdentity.matchesCaller(12345, 10634, WalletIdentity.FINSHELL_CERT);
+        assert !WalletIdentity.matchesCaller(-1, 10634, WalletIdentity.FINSHELL_CERT);
+        assert !WalletIdentity.matchesCaller(9999, 9999, WalletIdentity.FINSHELL_CERT);
+        assert !WalletIdentity.matchesCaller(10634, 10634, "wrong-signer");
+        assert SePolicy.matchesDenial("eSE1", true, denied);
+        assert !SePolicy.matchesDenial("eSE1", false, denied);
+        assert !SePolicy.matchesDenial("SIM1", true, denied);
+        assert !SePolicy.matchesDenial("eSE1", true, new RuntimeException("No APDU access allowed"));
+        assert !SePolicy.matchesDenial("eSE1", true, new SecurityException("different denial"));
         System.out.println("PASS: device/layout guards, SIM conflicts, unchanged rejection, idempotency, AID preservation, wallet UID/cert/SE/exception boundary");
     }
 }

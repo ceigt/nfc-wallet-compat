@@ -74,6 +74,18 @@ public final class HookFlowTest {
         expectSame(uiError, () -> WalletHooks.nfcCapability(api, failedUi));
         assert failedUi.calls == 1;
 
+        Chain account = new Chain(boolMethod, true, null, (Object) null);
+        assert Boolean.TRUE.equals(AccountCompat.decision(api, account)) && account.calls == 1;
+        Chain missingBuild = new Chain(boolMethod, null,
+                new NoClassDefFoundError("Failed resolution of: Lcom/oplus/os/OplusBuild;"), (Object) null);
+        assert Boolean.FALSE.equals(AccountCompat.decision(api, missingBuild)) && missingBuild.calls == 1;
+        for (Throwable error : new Throwable[]{new NoClassDefFoundError("com/oplus/os/OplusBuildExtra"),
+                new NoClassDefFoundError(), new NoSuchMethodError("com.oplus.os.OplusBuild")}) {
+            Chain broken = new Chain(boolMethod, null, error, (Object) null);
+            expectSame(error, () -> AccountCompat.decision(api, broken));
+            assert broken.calls == 1;
+        }
+
         Chain seNormal = new Chain(voidMethod, token, null);
         assert SeAccessCompat.access(api, null, seNormal) == token && seNormal.calls == 1;
         Throwable denied = new SecurityException("no apdu access allowed");

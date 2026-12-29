@@ -2,15 +2,15 @@
 
 **类原生 Android 安装国内钱包应用并实现 NFC 刷卡。**
 
-本项目通过钱包兼容模块，帮助在类原生 Android 上安装的原版国内钱包使用手机内置 eSE 交通卡。当前已适配 **一加 Ace 3（PJE110）/ AlphaDroid 4.7 / Android 16**，使用原版一加／OPPO 钱包完成深圳地铁交通卡刷卡。
+本分支为 **0.6.3-rc1（versionCode 34）测试版**，包名 `nfc.wallet.compat`，使用 **libxposed API 102**。当前正式版仍为 [0.6.2](https://github.com/ceigt/nfc-wallet-compat/releases/tag/v0.6.2)。本项目由社区维护，适配范围见下表。
 
-当前版本 **0.6.2**，包名 **`nfc.wallet.compat`**，使用 **libxposed API 102**。这是针对特定手机与系统组合的兼容项目，不是通用 NFC 修复包，也不是一加、OPPO、支付宝或交通卡发行方的官方项目。
+测试版基于 [ElementMo 的 PR #4](https://github.com/ceigt/nfc-wallet-compat/pull/4)，增加一加 12 的 NFC 适配和账号中心作用域。原贡献者在一加 12 上报告上海交通卡过闸、门禁、亮屏解锁后支付宝碰一下和重新登录成功。该反馈来自贡献者自编译版本，当前候选包仍需两款机型分别复测。
 
 **刷交通卡请将默认 NFC 付款应用设为“钱包”，并且只启用一个钱包兼容模块。**
 
 ## 下载
 
-在 [Releases](https://github.com/ceigt/nfc-wallet-compat/releases) 下载 APK。源码编译方式见下文。
+[Releases](https://github.com/ceigt/nfc-wallet-compat/releases) 提供正式版。测试分支的 [GitHub Actions](https://github.com/ceigt/nfc-wallet-compat/actions/workflows/build.yml) 产物未经签名，需签名后安装。覆盖已有模块时须使用相同签名。
 
 适配时使用的原版安装包另存于 [钱包与账号中心安装包](https://github.com/ceigt/nfc-wallet-compat/releases/tag/vendor-apks-20261030)：
 
@@ -19,43 +19,46 @@
 | 钱包 `com.finshell.wallet` | 5.51.5（551053） | [APK](https://github.com/ceigt/nfc-wallet-compat/releases/download/vendor-apks-20261030/com.finshell.wallet-5.51.5.apk) |
 | 账号中心 `com.oplus.account` | CN_8.44.10（84410） | [APK](https://github.com/ceigt/nfc-wallet-compat/releases/download/vendor-apks-20261030/com.oplus.account-CN_8.44.10.apk) |
 
-两份均为从已适配设备提取的完整单 APK，保留原厂签名，SHA-256 与此前保存的原始安装包一致；不含登录状态、账号令牌、交通卡或应用数据。首次安装需要自行登录，开卡与迁移仍按官方流程操作。Release 附带校验清单及 APK 版本、签名记录。安装包含 arm64-v8a 原生库，仅在上述适配环境验证，不代表其他系统均可运行。
+两份均为从已适配设备提取的完整单 APK，保留原厂签名，SHA-256 与此前保存的原始安装包一致；不含登录状态、账号令牌、交通卡或应用数据。首次安装需要自行登录，开卡与迁移仍按官方流程操作。Release 附带校验清单及 APK 版本、签名记录。安装包含 arm64-v8a 原生库，仅在下列适配环境有使用记录，不代表其他系统均可运行。
 
 ## 适用条件
 
 | 项目 | 当前适配范围 |
 | --- | --- |
-| 手机 | 一加 Ace 3，型号 `PJE110` |
-| 系统 | 已检查的 AlphaDroid 4.7 / Android 16 环境 |
+| 一加 Ace 3（`PJE110`） | AlphaDroid 4.7 / Android 16，支持 NFC 和保修识别 |
+| 一加 12（`PJD110`） | LineageOS 23.2 / Android 16，测试 NFC，未启用保修识别 |
 | 框架 | 支持 **现代 libxposed API 102** 的 LSPosed；验证环境为 2.2.1（7912） |
 | 钱包 | 原版 `com.finshell.wallet` 5.51.5（versionCode `551053`）；UI 兼容限定此版本 |
 | 硬件 | NFC 和内置 eSE；模块限定终端 `eSE1` |
 
 手机需要已具备正常工作的 Root、注入环境和兼容的 LSPosed。本项目不包含刷机或安装 Root 框架教程。
 
-APK 的最低 Android 版本为 9，但 NFC 路由适配代码只在 `PJE110`、Android API 36 及以上尝试安装，且仍会校验系统接口。**这不代表其他机型、Android 版本或未来系统更新已经适配。**
+APK 的最低 Android 版本为 9，但本分支只在 `PJE110` 或 `PJD110` 且 Android API 36 及以上启用兼容逻辑，且仍会校验系统接口。**这不代表其他机型、Android 版本或未来系统更新已经适配。**
 
 ## 安装与使用
 
-1. 安装上述账号中心和钱包原版 APK，自行完成账号登录。不要向他人提供密码或验证码。
+1. 先安装上述账号中心和钱包原版 APK，启用模块并重启后再登录。不要向他人提供密码或验证码。
 2. 安装本项目 APK，打开 LSPosed，启用 **NFC Wallet Compat**。
-3. 核对固定作用域，只有以下三项：
+3. 核对固定作用域，测试版应有以下四项。
 
    | 应用 | 包名 |
    | --- | --- |
    | 钱包 | `com.finshell.wallet` |
    | NFC Service | `com.android.nfc` |
    | SecureElementApplication | `com.android.se` |
+   | 账号中心 | `com.oplus.account` |
 
 4. 停用旧 **Wallet Alpha Compat** 以及其他同时修改钱包交通卡路由的兼容模块。
 5. **整机重启。** 本模块没有热重载功能，更新、停用或切换模块后也需要重启。
-6. 打开系统 NFC，将默认钱包／默认 NFC 付款应用设为 **钱包**。
+6. 登录账号中心，打开系统 NFC，将默认钱包／默认 NFC 付款应用设为 **钱包**。
 7. 进入钱包的“乘车”页面，按发行方流程开通或选择交通卡；充值和费用以钱包及发行方说明为准。
 8. 使用手机 NFC 感应区域靠近闸机或读卡器，首次使用请现场验证。
 
 模块没有独立的设置界面，安装后请在 LSPosed 管理启用状态。它不会替你登录、开卡、充值或完成付款。
 
 ## 官方保修与电池换新
+
+**仅适用于一加 Ace 3。一加 12 无需为此授权。** 测试版会在保修页重新挂载后恢复识别，忽略与查询号码不匹配的设备结果。自动查询最多重试一次，手动查询不会改查本机。
 
 0.6.1 增加原版钱包 5.51.5 的设备识别兼容，0.6.2 修复旧设备信息缓存导致的间歇识别失败。在已适配的一加 Ace 3 上，进入“官方保修 → 电池换新”，可以使用本机真实 IMEI 查询并显示机型。模块读取硬件 IMEI，不需要手填标识，也不在安装包中保存个人 IMEI。
 
@@ -103,7 +106,9 @@ adb shell "su -c 'cmd appops set com.finshell.wallet READ_DEVICE_IDENTIFIERS def
 
 ## 已验证与未验证
 
-截至 2026-10-30：
+测试版需复核账号中心从未登录状态进入、钱包冷启动、默认钱包下的交通卡及实体过闸。一加 Ace 3 另需复测保修和电池换新。一加 12 应确认保修识别未启用。
+
+以下为历史版本记录。
 
 - **0.6.2 稳定性修复：** 针对旧设备信息缓存、已完成加载但回调来源尚未更新的页面及迟到弹窗增加恢复处理；自动检查覆盖缓存失效、保留其他缓存、手动查询和服务器拒绝。连续冷启动与模拟旧缓存的实机结果随 Release 验证记录提供。
 - **0.6.1 新增复核：** GitHub Actions 完成策略、拦截链和网页回退测试及 APK 构建；在适配设备上，官方保修和电池换新页面无需手动输入，显示机型与硬件 IMEI 一致。NFC／eSE 路由实现沿用 0.6.0；本次更新后的实体过闸仍需现场验证。
@@ -117,16 +122,18 @@ adb shell "su -c 'cmd appops set com.finshell.wallet READ_DEVICE_IDENTIFIERS def
 
 ## 更新、迁移与回退
 
-- 从旧包 `io.github.knox.walletalphacompat.test` 迁移时，新包属于独立应用：安装新模块、停用旧模块、核对三个作用域，再重启。无需清除钱包或账号数据。
+- 从旧包 `io.github.knox.walletalphacompat.test` 迁移时，新包属于独立应用：安装新模块、停用旧模块、核对本版本作用域，再重启。无需清除钱包或账号数据。
 - 后续更新使用相同包名及相同签名、递增 versionCode 覆盖安装，再重启。
-- 如果新版出现问题，在 LSPosed 停用新版，恢复原来可用版本的作用域，再重启。不要同时启用两版。
+- 如果新版出现问题，在 LSPosed 停用新版，先确认目标版本的签名和版本号。Android 通常拒绝直接降级，必要时仅卸载兼容模块，重新安装旧版并配置对应作用域，再重启。不要同时启用两版。
 - 自行编译的 APK 使用自己的签名，不能直接覆盖其他签名的安装包。切换签名前先处理模块安装状态；无需卸载钱包或清除交通卡。
 
 ## 工作方式与边界
 
 模块通过 `XposedModule.onPackageReady` 安装现代拦截链，使用 API 102 Hook ID，通过 `META-INF/xposed` 登记入口与固定作用域。不调用旧版 `de.robv.android.xposed` API。
 
-主要兼容逻辑：
+主要兼容逻辑
+
+- 账号中心 CN_8.44.10 的导航栏和返回键判断沿用原方法。只有明确缺少 `com.oplus.os.OplusBuild` 时才保留导航控件，其他错误原样抛出。
 
 - 只忽略钱包缺失特定 Osense 后台提示方法导致的已知 `NoSuchMethodError`，保留其他异常。
 - 在原钱包证书、UID、版本、默认付款应用和 eSE 能力检查通过时，兼容缺失的厂商 NFC 选择设置。
@@ -163,12 +170,12 @@ $java = 'C:\Java\jdk-17\bin'
   -SigningKey 'C:\Signing\nfc-wallet-compat.p12' `
   -PasswordFile 'C:\Signing\store-password.txt' `
   -KeyAlias 'nfc-wallet-compat' `
-  -OutputApk '.\nfc-wallet-compat-0.6.2.apk'
+  -OutputApk '.\nfc-wallet-compat-0.6.3-rc1.apk'
 
-python .\verify-apk.py .\nfc-wallet-compat-0.6.2.apk
+python .\verify-apk.py .\nfc-wallet-compat-0.6.3-rc1.apk
 ```
 
-GitHub Actions 会在推送后运行检查并生成未签名 APK，产物包含源提交号及 SHA-256。下载构建产物后需要签名才能安装。构建任务不接触设备或个人 IMEI，发布签名私钥不上传 GitHub。
+GitHub Actions 会在推送及提交到 main 的拉取请求中运行检查并生成未签名 APK，产物包含源提交号及 SHA-256。下载构建产物后需要签名才能安装。构建任务不接触设备或个人 IMEI，发布签名私钥不上传 GitHub。
 
 也可以使用 `build.ps1 -Unsigned -AndroidSdk $sdk -JavaBin $java -OutputApk '.\nfc-wallet-compat-unsigned.apk'` 构建未签名包。
 

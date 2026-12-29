@@ -12,7 +12,7 @@ with zipfile.ZipFile(path) as apk:
     assert 'assets/xposed_init' not in apk.namelist(), 'Legacy entry present'
     assert apk.read('META-INF/xposed/java_init.list').decode().strip() == 'nfc.wallet.compat.WalletModule'
     assert set(apk.read('META-INF/xposed/scope.list').decode().splitlines()) == {
-        'com.finshell.wallet', 'com.android.nfc', 'com.android.se'}
+        'com.finshell.wallet', 'com.android.nfc', 'com.android.se', 'com.oplus.account'}, 'Unexpected module scope'
     props = dict(line.split('=', 1) for line in apk.read('META-INF/xposed/module.prop').decode().splitlines())
     assert props == dict(minApiVersion='102', targetApiVersion='102', staticScope='true',
                          exceptionMode='protective', autoHotReload='false')
@@ -34,6 +34,7 @@ with zipfile.ZipFile(path) as apk:
     classes = [types[u32(u32(100) + i * 32)] for i in range(u32(96))]
     assert classes and all(c.startswith('Lnfc/wallet/compat/') for c in classes), 'Bundled external runtime classes'
     assert 'Lnfc/wallet/compat/WalletModule;' in classes
+    assert 'Lnfc/wallet/compat/AccountCompat;' in classes
 print(json.dumps(dict(package='nfc.wallet.compat', api=102, checks='PASS',
                       sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                       dexSha256=hashlib.sha256(dex).hexdigest(), definedClasses=len(classes)), indent=2))
